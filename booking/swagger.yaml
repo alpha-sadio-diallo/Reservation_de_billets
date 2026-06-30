@@ -1,0 +1,145 @@
+
+openapi: 3.0.3
+
+info:
+  title: Booking Service API
+  version: 1.0.0
+  description: Orchestration des réservations distribuées.
+
+servers:
+  - url: http://localhost:3004
+
+tags:
+  - name: Bookings
+    description: Gestion des réservations globales
+
+paths:
+
+  /bookings:
+    post:
+      tags:
+        - Bookings
+      summary: Créer une réservation complète (orchestration)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+
+      responses:
+        '201':
+          description: Réservation confirmée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '400':
+          description: Requête invalide
+        '402':
+          description: Paiement refusé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '404':
+          description: Utilisateur introuvable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '500':
+          description: Erreur interne ou inventory
+
+    get:
+      tags:
+        - Bookings
+      summary: Liste des réservations
+      responses:
+        '200':
+          description: Liste des réservations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+
+  /bookings/{id}:
+    get:
+      tags:
+        - Bookings
+      summary: Récupérer une réservation par ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Réservation trouvée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '404':
+          description: Réservation introuvable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+
+    BookingRequest:
+      type: object
+      required:
+        - userId
+        - eventId
+        - amount
+        - cardNumber
+      properties:
+        userId:
+          type: integer
+          example: 1
+        eventId:
+          type: integer
+          example: 2
+        amount:
+          type: number
+          example: 90
+        cardNumber:
+          type: string
+          example: "1234567812345678"
+
+    Booking:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: integer
+        eventId:
+          type: integer
+        amount:
+          type: number
+        status:
+          type: string
+          example: confirmed
+        history:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+        confirmedAt:
+          type: string
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Réservation introuvable

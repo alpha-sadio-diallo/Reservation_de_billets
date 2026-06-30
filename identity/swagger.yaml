@@ -1,0 +1,77 @@
+
+openapi: 3.0.3
+
+info:
+  title: Identity Service API
+  description: Microservice de gestion des utilisateurs.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3001
+
+tags:
+  - name: Users
+    description: Gestion des utilisateurs
+
+paths:
+  /users:
+    get:
+      tags:
+        - Users
+      summary: Obtenir la liste des utilisateurs
+      responses:
+        '200':
+          description: Liste des utilisateurs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+
+  /users/{id}:
+    get:
+      tags:
+        - Users
+      summary: Obtenir un utilisateur par identifiant
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identifiant de l'utilisateur
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Utilisateur trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+        '404':
+          description: Utilisateur introuvable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Alice
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Utilisateur introuvable

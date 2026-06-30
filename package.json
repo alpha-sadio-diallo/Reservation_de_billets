@@ -1,0 +1,20 @@
+{
+  "name": "tp-reservation-distribuee",
+  "version": "1.0.0",
+  "description": "Microservices de réservation distribuée avec Node.js et Express",
+  "main": "index.js",
+  "scripts": {
+    "start:identity": "node identity/index.js",
+    "start:inventory": "node inventory/index.js",
+    "start:payment": "node payment/index.js",
+    "start:booking": "node booking/index.js",
+    "start:all": "concurrently \"npm run start:identity\" \"npm run start:inventory\" \"npm run start:payment\" \"npm run start:booking\""
+  },
+  "dependencies": {
+    "axios": "^1.6.2",
+    "concurrently": "^8.2.0",
+    "express": "^4.18.4",
+    "swagger-ui-express": "^5.0.1",
+    "yamljs": "^0.3.0"
+  }
+}

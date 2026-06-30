@@ -1,0 +1,163 @@
+
+openapi: 3.0.3
+
+info:
+  title: Inventory Service API
+  version: 1.0.0
+  description: Gestion des événements et des réservations temporaires.
+
+servers:
+  - url: http://localhost:3002
+
+tags:
+  - name: Events
+    description: Gestion des événements et réservations
+
+paths:
+
+  /events:
+    get:
+      tags:
+        - Events
+      summary: Liste des événements disponibles
+      responses:
+        '200':
+          description: Liste des événements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Event'
+
+  /events/{eventId}/reserve-temp:
+    post:
+      tags:
+        - Events
+      summary: Réserver temporairement une place
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationRequest'
+      responses:
+        '201':
+          description: Réservation temporaire créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationResponse'
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Événement introuvable
+        '409':
+          description: Conflit (places indisponibles ou déjà réservé)
+
+  /events/{eventId}/confirm:
+    post:
+      tags:
+        - Events
+      summary: Confirmer une réservation temporaire
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationRequest'
+      responses:
+        '200':
+          description: Réservation confirmée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationResponse'
+        '404':
+          description: Réservation introuvable
+        '409':
+          description: Impossible de confirmer
+
+  /events/{eventId}/cancel:
+    post:
+      tags:
+        - Events
+      summary: Annuler une réservation temporaire
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationRequest'
+      responses:
+        '200':
+          description: Réservation annulée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationResponse'
+        '404':
+          description: Réservation introuvable
+
+components:
+  schemas:
+
+    Event:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Concert Rock
+        availableSeats:
+          type: integer
+          example: 5
+
+    ReservationRequest:
+      type: object
+      required:
+        - reservationId
+      properties:
+        reservationId:
+          type: string
+          example: "1"
+
+    ReservationResponse:
+      type: object
+      properties:
+        reservationId:
+          type: string
+        status:
+          type: string
+          example: pending
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Aucune place disponible

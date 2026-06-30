@@ -1,0 +1,73 @@
+
+openapi: 3.0.3
+
+info:
+  title: Payment Service API
+  version: 1.0.0
+  description: Simulation d'un paiement.
+
+servers:
+  - url: http://localhost:3003
+
+tags:
+  - name: Payments
+
+paths:
+
+  /payments:
+    post:
+      tags:
+        - Payments
+      summary: Traiter un paiement
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+
+      responses:
+
+        '200':
+          description: Paiement traité
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+
+        '400':
+          description: Données invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+
+components:
+
+  schemas:
+
+    PaymentRequest:
+      type: object
+      required:
+        - amount
+        - cardNumber
+      properties:
+        amount:
+          type: number
+          example: 90
+
+        cardNumber:
+          type: string
+          example: "1234567812345678"
+
+    PaymentResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: accepted
+
+        reason:
+          type: string
+          example: Carte invalide
