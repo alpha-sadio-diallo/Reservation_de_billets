@@ -1,3 +1,5 @@
+// README
+
 # TP - Réservation distribuée et transactions métier
 
 Quatre microservices Node.js / Express conçus pour garantir la cohérence métier lors d'une réservation de billet :
